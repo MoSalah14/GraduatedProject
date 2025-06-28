@@ -318,12 +318,15 @@ namespace OutbornE_commerce.Controllers
 
                 if (session.Metadata.TryGetValue("OrderId", out var orderId) || string.IsNullOrWhiteSpace(orderId))
                 {
-                    var order = await orderRepository.Find(e => e.Id == Guid.Parse(orderId));
+                    var order = await orderRepository.Find(e => e.Id == Guid.Parse(orderId), true);
                     if (order != null)
-                        order.OrderStatus = OrderStatus.Confirmed;
+                        order.PaymentStatus = PaymentStatus.Paid;
+
+                    orderRepository.Update(order);
+                    await orderRepository.SaveAsync(cancellationToken);
                 }
 
-                
+
 
                 await _BagItemsRepo.ClearCartAsync(userId, cancellationToken);
 
