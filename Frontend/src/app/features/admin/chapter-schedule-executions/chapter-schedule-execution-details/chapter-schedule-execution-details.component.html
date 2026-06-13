@@ -1,0 +1,199 @@
+<div class="details-page chapter-schedule-execution-details animate-up" dir="rtl">
+  <div class="details-hero">
+    <div class="hero-main">
+      <button type="button" class="btn btn-back" (click)="goBack()" title="الرجوع للصفحة السابقة">
+        <i class="bi bi-arrow-right"></i>
+        رجوع
+      </button>
+
+      <div class="title-group">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item">
+              <a routerLink="/admin/chapter-schedule-executions">جداول تنفيذ الفصول</a>
+            </li>
+            <li class="breadcrumb-item active">تفاصيل جدول التنفيذ</li>
+          </ol>
+        </nav>
+
+        <h1 class="page-title mb-0">
+          {{ chapterScheduleExecution.title }}
+          <span class="status-badge">#{{ chapterScheduleExecution.displayOrder }}</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a class="btn btn-light-soft" routerLink="/admin/chapter-schedule-executions">
+        <i class="bi bi-table"></i>
+        جدول التنفيذات
+      </a>
+
+      <button class="btn btn-teal-gradient">
+        <i class="bi bi-pencil-square"></i>
+        تعديل التنفيذ
+      </button>
+    </div>
+  </div>
+
+  <div class="execution-metrics">
+    <div class="metric-tile">
+      <span class="metric-icon bg-teal-soft text-teal"><i class="bi bi-hourglass-split"></i></span>
+      <div>
+        <span class="metric-label">مدة التنفيذ</span>
+        <strong class="metric-value">{{ chapterScheduleExecution.duration }} يوم</strong>
+      </div>
+    </div>
+
+    <div class="metric-tile">
+      <span class="metric-icon bg-blue-soft text-blue"><i class="bi bi-cash-stack"></i></span>
+      <div>
+        <span class="metric-label">السعر الأساسي</span>
+        <strong class="metric-value">{{ formatPrice(chapterScheduleExecution.defaultPrice) }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-tile">
+      <span class="metric-icon bg-purple-soft text-purple"><i class="bi bi-percent"></i></span>
+      <div>
+        <span class="metric-label">الخصم الافتراضي</span>
+        <strong class="metric-value">{{ formatPrice(chapterScheduleExecution.defaultDiscount) }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-tile">
+      <span class="metric-icon bg-orange-soft text-orange"><i class="bi bi-tags"></i></span>
+      <div>
+        <span class="metric-label">السعر بعد الخصم</span>
+        <strong class="metric-value">{{ formatPrice(chapterScheduleExecution.priceAfterDiscount) }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="details-layout">
+    <section class="details-card overview-card">
+      <div class="section-heading">
+        <i class="bi bi-info-circle"></i>
+        <h2>بيانات جدول التنفيذ الأساسية</h2>
+      </div>
+
+      <div class="field-grid">
+        <div class="field-item">
+          <span>العنوان</span>
+          <strong>{{ chapterScheduleExecution.title }}</strong>
+        </div>
+
+        <div class="field-item">
+          <span>الفصل المرتبط</span>
+          <strong>{{ chapterScheduleExecution.chapterName }}</strong>
+        </div>
+
+        <div class="field-item">
+          <span>معرف الفصل</span>
+          <strong>{{ chapterScheduleExecution.chapterId || 'غير محدد' }}</strong>
+        </div>
+
+        <div class="field-item">
+          <span>ترتيب العرض</span>
+          <strong>{{ chapterScheduleExecution.displayOrder }}</strong>
+        </div>
+
+        <div class="field-item">
+          <span>نوع المدة</span>
+          <strong>{{ chapterScheduleExecution.isDuration ? 'مدة محددة بالأيام' : 'تاريخ بداية ونهاية' }}</strong>
+        </div>
+
+        <div class="field-item">
+          <span>حالة البيع</span>
+          <strong>{{ chapterScheduleExecution.isSell ? 'متاح للبيع' : 'غير متاح للبيع' }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="details-card status-card">
+      <div class="section-heading">
+        <i class="bi bi-sliders"></i>
+        <h2>إعدادات جدول التنفيذ</h2>
+      </div>
+
+      <div class="boolean-list">
+        @for (field of booleanFields; track field.label) {
+          <div class="boolean-item" [class.active]="field.value">
+            <span class="boolean-icon">
+              <i class="bi" [ngClass]="field.icon"></i>
+            </span>
+
+            <div>
+              <strong>{{ field.label }}</strong>
+              <small>{{ field.hint }}</small>
+            </div>
+
+            <span class="boolean-value">
+              {{ booleanLabel(field.value) }}
+            </span>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <section class="details-card">
+    <div class="section-heading">
+      <i class="bi bi-calendar2-week"></i>
+      <h2>مواعيد التنفيذ والنشر</h2>
+    </div>
+
+    <div class="timeline-grid">
+      @for (item of timelineItems; track item.label) {
+        <div class="timeline-item" [ngClass]="'tone-' + item.tone">
+          <span>
+            <i class="bi" [ngClass]="item.icon"></i>
+          </span>
+          <small>{{ item.label }}</small>
+          <strong>{{ item.value }}</strong>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="details-card">
+    <div class="section-heading">
+      <i class="bi bi-card-text"></i>
+      <h2>تفاصيل جدول تنفيذ الفصل</h2>
+    </div>
+
+    <div class="content-grid">
+      <article class="content-panel">
+        <span>التفاصيل</span>
+        <p>{{ chapterScheduleExecution.detials }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="details-card">
+    <div class="section-heading">
+      <i class="bi bi-cash-coin"></i>
+      <h2>بيانات التسعير</h2>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="pricing-item tone-teal">
+        <span><i class="bi bi-cash-stack"></i></span>
+        <small>السعر الأساسي</small>
+        <strong>{{ formatPrice(chapterScheduleExecution.defaultPrice) }}</strong>
+      </div>
+
+      <div class="pricing-item tone-purple">
+        <span><i class="bi bi-percent"></i></span>
+        <small>الخصم الافتراضي</small>
+        <strong>{{ formatPrice(chapterScheduleExecution.defaultDiscount) }}</strong>
+      </div>
+
+      <div class="pricing-item tone-green">
+        <span><i class="bi bi-tags"></i></span>
+        <small>السعر بعد الخصم</small>
+        <strong>{{ formatPrice(chapterScheduleExecution.priceAfterDiscount) }}</strong>
+      </div>
+    </div>
+  </section>
+</div>
