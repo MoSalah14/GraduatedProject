@@ -1,0 +1,324 @@
+<div class="modal fade" id="chapterScheduleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content border-0 shadow-lg chapter-schedule-form-modal" (ngSubmit)="saveChapterSchedule()">
+      <!-- Modal header: shows whether the user is creating or editing a chapter schedule. -->
+      <div class="modal-header border-0 form-modal-header">
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+
+        <div class="form-title">
+          <span class="form-title-icon">
+            <i class="bi bi-calendar2-week-fill"></i>
+          </span>
+
+          <div>
+            <h5 class="modal-title fw-bold">{{ formTitle }}</h5>
+            <small>ملف جدول الفصل</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal body: contains save state, live preview, editable fields, dates, pricing, and settings. -->
+      <div class="modal-body">
+        <!-- State alerts: gives feedback while saving or showing backend errors. -->
+        @if (loading) {
+          <div class="alert alert-info mb-3">
+            جاري حفظ بيانات جدول الفصل...
+          </div>
+        }
+
+        @if (errorMessage) {
+          <div class="alert alert-danger mb-3">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <!-- Live preview: summarizes the current chapter schedule form values before saving. -->
+        <div class="chapter-schedule-form-preview">
+          <div class="preview-icon">
+            <i class="bi bi-calendar2-week"></i>
+          </div>
+
+          <div class="preview-main">
+            <span class="preview-label">عنوان الجدول</span>
+            <strong>{{ formModel.title || 'عنوان جدول الفصل' }}</strong>
+            <small>{{ formModel.detials || 'تفاصيل مختصرة عن جدول الفصل تظهر هنا' }}</small>
+          </div>
+
+          <div class="preview-price">
+            <span>السعر بعد الخصم</span>
+            <strong>{{ formModel.priceAfterDiscount || 0 }}</strong>
+          </div>
+
+          <div class="preview-badges">
+            <span [class.active]="formModel.isDuration">
+              <i class="bi bi-hourglass-split"></i>
+              {{ durationPreview }}
+            </span>
+
+            <span [class.active]="formModel.isVisible">
+              <i class="bi bi-eye"></i>
+              {{ statusPreview }}
+            </span>
+
+            <span [class.active]="formModel.showInHome">
+              <i class="bi bi-house-heart"></i>
+              الرئيسية
+            </span>
+          </div>
+        </div>
+
+        <div class="row g-4 text-end">
+          <div class="col-lg-7">
+            <!-- Basic information section: captures title, chapter, order, duration, and details. -->
+            <div class="form-section">
+              <div class="section-title">
+                <i class="bi bi-pencil-square"></i>
+                البيانات الأساسية
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">
+                    عنوان الجدول <span class="text-danger">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control creative-input"
+                    name="title"
+                    [(ngModel)]="formModel.title"
+                    placeholder="مثال: جدول تنفيذ الفصل الأول"
+                    required>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">الفصل المرتبط</label>
+                  <select class="form-select creative-select" name="chapterId" [(ngModel)]="formModel.chapterId">
+                    <option [ngValue]="null">بدون فصل</option>
+                    @for (chapter of chapterOptions; track chapter.id) {
+                      <option [ngValue]="chapter.id">{{ chapter.name }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">مدة التنفيذ بالأيام</label>
+                  <input
+                    type="number"
+                    class="form-control creative-input"
+                    name="duration"
+                    [(ngModel)]="formModel.duration"
+                    min="0">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">ترتيب العرض</label>
+                  <input
+                    type="number"
+                    class="form-control creative-input"
+                    name="displayOrder"
+                    [(ngModel)]="formModel.displayOrder"
+                    min="1">
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">التفاصيل</label>
+                  <textarea
+                    class="form-control creative-input"
+                    name="detials"
+                    rows="4"
+                    [(ngModel)]="formModel.detials"
+                    placeholder="اكتب تفاصيل جدول الفصل وملاحظات التنفيذ"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dates section: captures execution dates and publishing window. -->
+            <div class="form-section">
+              <div class="section-title">
+                <i class="bi bi-calendar-range"></i>
+                المواعيد والنشر
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">تاريخ بداية التنفيذ</label>
+                  <input
+                    type="datetime-local"
+                    class="form-control creative-input"
+                    name="startDate"
+                    [(ngModel)]="formModel.startDate">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">تاريخ نهاية التنفيذ</label>
+                  <input
+                    type="datetime-local"
+                    class="form-control creative-input"
+                    name="endDate"
+                    [(ngModel)]="formModel.endDate">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">النشر من</label>
+                  <input
+                    type="datetime-local"
+                    class="form-control creative-input"
+                    name="publishFrom"
+                    [(ngModel)]="formModel.publishFrom">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">النشر إلى</label>
+                  <input
+                    type="datetime-local"
+                    class="form-control creative-input"
+                    name="publishTo"
+                    [(ngModel)]="formModel.publishTo">
+                </div>
+              </div>
+            </div>
+
+            <!-- Pricing section: captures default price, discount, and final price. -->
+            <div class="form-section">
+              <div class="section-title">
+                <i class="bi bi-cash-coin"></i>
+                التسعير والخصومات
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">السعر الأساسي</label>
+                  <input
+                    type="number"
+                    class="form-control creative-input"
+                    name="defaultPrice"
+                    [(ngModel)]="formModel.defaultPrice"
+                    min="0"
+                    step="0.01">
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">الخصم الافتراضي</label>
+                  <input
+                    type="number"
+                    class="form-control creative-input"
+                    name="defaultDiscount"
+                    [(ngModel)]="formModel.defaultDiscount"
+                    min="0"
+                    step="0.01">
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">السعر بعد الخصم</label>
+                  <input
+                    type="number"
+                    class="form-control creative-input"
+                    name="priceAfterDiscount"
+                    [(ngModel)]="formModel.priceAfterDiscount"
+                    min="0"
+                    step="0.01">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <!-- Settings section: controls visibility, selling, duration behavior, and student impact. -->
+            <div class="form-section sticky-options">
+              <div class="section-title">
+                <i class="bi bi-sliders"></i>
+                إعدادات جدول الفصل
+              </div>
+
+              <div class="switch-list">
+                <label class="switch-row">
+                  <span>
+                    <strong>الاعتماد على مدة بالأيام</strong>
+                    <small>استخدام عدد الأيام كمرجع لمدة التنفيذ</small>
+                  </span>
+
+                  <input type="checkbox" name="isDuration" [(ngModel)]="formModel.isDuration">
+                </label>
+
+                <label class="switch-row">
+                  <span>
+                    <strong>ظاهر للطلاب</strong>
+                    <small>إظهار جدول الفصل داخل المنصة</small>
+                  </span>
+
+                  <input type="checkbox" name="isVisible" [(ngModel)]="formModel.isVisible">
+                </label>
+
+                <label class="switch-row">
+                  <span>
+                    <strong>الظهور في الرئيسية</strong>
+                    <small>عرض جدول الفصل ضمن عناصر الصفحة الرئيسية</small>
+                  </span>
+
+                  <input type="checkbox" name="showInHome" [(ngModel)]="formModel.showInHome">
+                </label>
+
+                <label class="switch-row">
+                  <span>
+                    <strong>التغيير يؤثر على الطلاب</strong>
+                    <small>تطبيق التعديلات على الطلاب المرتبطين بهذا الجدول</small>
+                  </span>
+
+                  <input type="checkbox" name="changeAffectsTheStudents" [(ngModel)]="formModel.changeAffectsTheStudents">
+                </label>
+
+                <label class="switch-row">
+                  <span>
+                    <strong>متاح للبيع</strong>
+                    <small>السماح ببيع جدول الفصل للطلاب</small>
+                  </span>
+
+                  <input type="checkbox" name="isSell" [(ngModel)]="formModel.isSell">
+                </label>
+              </div>
+            </div>
+
+            <!-- Summary section: gives the editor a quick read of chapter, dates, pricing, and state. -->
+            <div class="form-section">
+              <div class="section-title">
+                <i class="bi bi-link-45deg"></i>
+                ملخص جدول الفصل
+              </div>
+
+              <div class="relation-grid modal-relations">
+                <span><strong>{{ selectedChapterName }}</strong> الفصل</span>
+                <span><strong>{{ durationPreview }}</strong> المدة</span>
+                <span><strong>{{ publishPreview }}</strong> فترة النشر</span>
+                <span><strong>{{ formModel.defaultPrice || 0 }}</strong> السعر الأساسي</span>
+                <span><strong>{{ formModel.defaultDiscount || 0 }}</strong> الخصم</span>
+                <span><strong>{{ formModel.priceAfterDiscount || 0 }}</strong> بعد الخصم</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal footer: keeps cancel/save actions visible, including on small screens. -->
+      <div class="modal-footer border-0">
+        <button
+          type="button"
+          class="btn btn-light rounded-pill px-4"
+          data-bs-dismiss="modal">
+          إلغاء
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-teal-gradient rounded-pill px-5"
+          [disabled]="loading || !formModel.title.trim()">
+
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+
+          {{ formActionLabel }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
